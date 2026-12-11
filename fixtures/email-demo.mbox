@@ -1,0 +1,71 @@
+From bob@example.invalid Fri Aug 14 21:01:00 2026
+From: Bob <bob@example.invalid>
+To: alice@example.invalid
+Date: Fri, 14 Aug 2026 21:01:00 +0000
+Subject: Re: Saturn watch
+Message-ID: <saturn-reply@example.invalid>
+In-Reply-To: (see (also <perseids-root@example.invalid>)) <saturn-root@example.invalid>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="saturn-demo"
+
+--saturn-demo
+Content-Type: text/plain; charset=utf-8
+Content-Disposition: attachment; filename="synthetic.txt"
+
+Attachment text must stay out of the excerpt.
+--saturn-demo
+Content-Type: multipart/alternative; boundary="saturn-body"
+
+--saturn-body
+Content-Type: text/html; charset=utf-8
+
+<p>HTML copy of the message.</p>
+--saturn-body
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+I aligned the telescope with Vega.
+Saturn=E2=80=99s rings are visible.
+--saturn-body--
+--saturn-demo--
+
+From alice@example.invalid Fri Aug 14 21:00:00 2026
+From: =?utf-8?Q?Al=69ce?= <ALICE@EXAMPLE.INVALID>
+To: bob@example.invalid
+Date: Fri, 14 Aug 2026 23:00:00 +0200
+Subject: Saturn watch
+Message-ID: <saturn-root@example.invalid>
+
+Saturn is above the southern ridge.
+
+From charlie@example.invalid Fri Aug 14 21:02:00 2026
+From: Charlie <charlie@example.invalid>
+To: dana@example.invalid
+Date: Fri, 14 Aug 2026 21:02:00 +0000
+Subject: Perseid watch
+Message-ID: <perseids-root@example.invalid>
+
+The Perseids are visible now.
+
+From dana@example.invalid Fri Aug 14 21:03:00 2026
+From: Dana <dana@example.invalid>
+To: charlie@example.invalid
+Cc: bob@example.invalid
+Date: Fri, 14 Aug 2026 21:03:00 +0000
+Subject: Re: Perseid watch
+Message-ID: <perseids-reply@example.invalid>
+References: <perseids-root@example.invalid>
+In-Reply-To: <perseids-root@example.invalid>
+
+I counted six meteors near Cassiopeia.
+
+From charlie@example.invalid Fri Aug 14 21:04:00 2026
+From: Charlie <charlie@example.invalid>
+To: dana@example.invalid
+Date: Fri, 14 Aug 2026 21:04:00 +0000
+Subject: Re: Perseid watch
+Message-ID: <perseids-followup@example.invalid>
+In-Reply-To: <perseids-reply@example.invalid>
+
+The peak should be after midnight.
+

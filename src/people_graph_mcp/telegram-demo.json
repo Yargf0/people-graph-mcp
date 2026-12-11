@@ -1,0 +1,93 @@
+{
+  "chats": {
+    "list": [
+      {
+        "name": "Synthetic direct",
+        "id": 2,
+        "type": "personal_chat",
+        "messages": [
+          {
+            "id": 1,
+            "type": "message",
+            "date_unixtime": "1800000600",
+            "from_id": "user1",
+            "from": "Alice",
+            "text": "Can you bring the telescope?"
+          },
+          {
+            "id": 2,
+            "type": "message",
+            "date_unixtime": "1800001200",
+            "from_id": "user2",
+            "from": "Bob",
+            "text": [
+              "I can bring the ",
+              {
+                "type": "bold",
+                "text": "telescope"
+              },
+              "."
+            ],
+            "reply_to_message_id": 1
+          },
+          {
+            "id": 3,
+            "type": "message",
+            "date_unixtime": "1800001800",
+            "from_id": "user1",
+            "from": "Alice",
+            "text": "The lunar map is packed."
+          },
+          {
+            "id": 4,
+            "type": "message",
+            "date_unixtime": "1800002400",
+            "from_id": "user2",
+            "from": "Bob",
+            "text": "Orbit atlas",
+            "forwarded_from": "Fictional broadcast"
+          }
+        ]
+      },
+      {
+        "name": "Synthetic astronomy club",
+        "id": 1,
+        "type": "private_group",
+        "messages": [
+          {
+            "id": 1,
+            "type": "message",
+            "date_unixtime": "1800000600",
+            "from_id": "user2",
+            "from": "Bob",
+            "text": "Saturn is on the agenda."
+          },
+          {
+            "id": 2,
+            "type": "message",
+            "date_unixtime": "1800001200",
+            "from_id": "user3",
+            "from": "Charlie",
+            "text": "I will sketch Saturn.",
+            "reply_to_message_id": 1
+          },
+          {
+            "id": 3,
+            "type": "message",
+            "date_unixtime": "1800001800",
+            "from_id": "user4",
+            "from": "Dana",
+            "text": "I'll organize the star chart."
+          },
+          {
+            "id": 4,
+            "type": "service",
+            "date_unixtime": "1800000000",
+            "actor": "Alice",
+            "action": "edit_group_title"
+          }
+        ]
+      }
+    ]
+  }
+}

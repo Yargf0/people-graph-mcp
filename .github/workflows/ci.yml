@@ -1,0 +1,129 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ['3.10', '3.12', '3.13']
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run unit tests
+        run: python -B -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Build wheel
+        run: python -m pip wheel --no-deps --wheel-dir dist .
+
+      - name: Smoke-test the installed wheel
+        shell: python {0}
+        run: |
+          import json
+          import os
+          import subprocess
+          import tempfile
+          import venv
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          workspace = Path.cwd()
+          wheel, = (workspace / "dist").glob("*.whl")
+          fixture = workspace / "src" / "people_graph_mcp" / "telegram-demo.json"
+
+          with tempfile.TemporaryDirectory() as directory:
+              temporary = Path(directory)
+              environment = temporary / "venv"
+              venv.create(environment, with_pip=True)
+              scripts = environment / ("Scripts" if os.name == "nt" else "bin")
+              extension = ".exe" if os.name == "nt" else ""
+              subprocess.run(
+                  [scripts / f"python{extension}", "-m", "pip", "install",
+                   "--no-index", "--no-deps", wheel],
+                  cwd=temporary, check=True, timeout=60,
+              )
+
+              importer = scripts / f"people-graph-import{extension}"
+              exporter = scripts / f"people-graph-export{extension}"
+              server = scripts / f"people-graph-mcp{extension}"
+              viewer = scripts / f"people-graph-viewer{extension}"
+              versions = [
+                  subprocess.check_output([command, "--version"], cwd=temporary,
+                                          text=True, timeout=10).strip()
+                  for command in (importer, exporter, server, viewer)
+              ]
+              assert versions[0] and len(set(versions)) == 1, versions
+
+              database = temporary / "demo.db"
+              imported = subprocess.check_output(
+                  [importer, "--quiet", fixture, "--db", database],
+                  cwd=temporary, text=True, timeout=10,
+              )
+              assert json.loads(imported) == {"people": 4, "chats": 2, "messages": 6}, imported
+
+              for fmt in ("graphml", "jgf", "gexf"):
+                  subprocess.run(
+                      [exporter, "--db", database, "--format", fmt, "--out", temporary / f"demo.{fmt}"],
+                      cwd=temporary, check=True, timeout=10,
+                  )
+              assert (temporary / "demo.graphml").stat().st_size > 0
+              jgf = json.loads((temporary / "demo.jgf").read_text(encoding="utf-8"))["graph"]
+              assert jgf["directed"] is False and len(jgf["nodes"]) == 4 and jgf["edges"]
+              gexf = ET.parse(temporary / "demo.gexf")
+              namespace = {"g": "http://www.gexf.net/1.2draft"}
+              assert gexf.getroot().get("version") == "1.2"
+              assert len(gexf.findall("g:graph/g:nodes/g:node", namespace)) == 4
+              assert gexf.findall("g:graph/g:edges/g:edge[@weight]", namespace)
+
+              messages = [
+                  {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
+                      "protocolVersion": "2025-06-18", "capabilities": {},
+                      "clientInfo": {"name": "wheel-smoke", "version": "1"},
+                  }},
+                  {"jsonrpc": "2.0", "method": "notifications/initialized"},
+                  {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+              ]
+              exchange = subprocess.run(
+                  [server, "--db", database], cwd=temporary,
+                  input="".join(json.dumps(message) + "\n" for message in messages),
+                  capture_output=True, encoding="utf-8", check=True, timeout=10,
+              )
+              assert exchange.stderr == "", exchange.stderr
+              initialize, tools = map(json.loads, exchange.stdout.splitlines())
+              assert (initialize["id"], tools["id"]) == (1, 2), exchange.stdout
+              assert initialize["result"]["protocolVersion"] == "2025-06-18", initialize
+              assert initialize["result"]["serverInfo"]["name"] == "people-graph-mcp", initialize
+              assert initialize["result"]["serverInfo"]["version"] == versions[1], initialize
+              assert {tool["name"] for tool in tools["result"]["tools"]} == {
+                  "people_search", "people_graph", "people_portrait", "people_edge_evidence",
+              }, tools
+
+              import time
+              import urllib.request
+
+              viewer_proc = subprocess.Popen(
+                  [viewer, "--db", database, "--port", "0"],
+                  cwd=temporary, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+              )
+              try:
+                  url = viewer_proc.stdout.readline().strip()
+                  assert url.startswith("http://127.0.0.1:"), url
+                  with urllib.request.urlopen(url, timeout=5) as resp:
+                      assert resp.status == 200
+                  with urllib.request.urlopen(f"{url}/api/graph", timeout=5) as resp:
+                      assert resp.status == 200
+                      payload = json.loads(resp.read().decode("utf-8"))
+                      assert len(payload["nodes"]) == 4
+              finally:
+                  viewer_proc.terminate()
+                  viewer_proc.wait(timeout=5)

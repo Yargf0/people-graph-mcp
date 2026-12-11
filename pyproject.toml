@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "people-graph-mcp"
+version = "0.2.1"
+description = "Local offline people graph from Telegram, WhatsApp, mbox email, and JSONL exports with a read-only MCP server and viewer"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/Yargf0/people-graph-mcp"
+
+[project.scripts]
+people-graph-mcp = "people_graph_mcp.mcp_server:main"
+people-graph-import = "people_graph_mcp.export_scan:main"
+people-graph-export = "people_graph_mcp.exporters:main"
+people-graph-viewer = "people_graph_mcp.viewer:main"
+people-graph-demo = "people_graph_mcp.demo:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["people_graph_mcp*"]
+
+[tool.setuptools.package-data]
+people_graph_mcp = ["telegram-demo.json"]

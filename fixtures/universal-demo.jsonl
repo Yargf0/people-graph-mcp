@@ -1,0 +1,4 @@
+{"chat_id":"saturn","chat_type":"user","chat_title":"Saturn watch","sender_id":"alice","sender_name":"Alice","date":"2026-08-14T21:00:00Z","text":"Saturn is above the southern ridge."}
+{"chat_id":"saturn","chat_type":"user","sender_id":"bob","sender_name":"Bob","date":1786741260,"text":"I aligned the telescope with Vega."}
+{"chat_id":"perseids","chat_title":"Perseid watch","sender_id":"charlie","sender_name":"Charlie","date":"2026-08-14T21:02:00Z","msg_id":1,"text":"The Perseids are visible now."}
+{"chat_id":"perseids","sender_id":"dana","sender_name":"Dana","date":"2026-08-14T21:03:00Z","msg_id":2,"reply_to":1,"text":"I counted six meteors near Cassiopeia."}
